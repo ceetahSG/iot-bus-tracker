@@ -3,11 +3,11 @@
 This starter project demonstrates the first working milestone of a software-only IoT bus tracker:
 
 1. A **virtual GPS device** simulates a bus moving through a list of coordinates.
-2. The simulator sends each location update to a **Flask backend** over HTTP.
-3. The backend validates the message, keeps the latest location for each bus in memory, and appends updates to a JSONL log file.
+2. The simulator publishes each location update to an **MQTT broker**.
+3. A **Flask MQTT subscriber** validates the message, keeps the latest location for each bus in memory, and appends updates to a JSONL log file.
 4. You can inspect the latest data through a REST API.
 
-> Important: This is the foundation/demo milestone. The current prototype uses HTTP to keep the first end-to-end test simple. MQTT/Mosquitto, persistent database storage, and the Next.js live map are planned next stages and are not implemented in this starter yet.
+> Important: This milestone includes MQTT/Mosquitto communication. Persistent database storage and the Next.js live map are still planned for later stages.
 
 ## Project structure
 
@@ -59,6 +59,29 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
 ## Run the prototype
+
+### Start Mosquitto
+
+On Windows, check the broker service from PowerShell:
+
+```powershell
+Get-Service mosquitto
+```
+
+If its status is `Running`, continue to the backend step; do not run `Start-Service`.
+If it is `Stopped`, open PowerShell as Administrator and run:
+
+```powershell
+Start-Service mosquitto
+```
+
+Confirm the broker accepts local connections:
+
+```powershell
+Test-NetConnection 127.0.0.1 -Port 1883
+```
+
+The project expects MQTT at `127.0.0.1:1883` by default. Override it with `MQTT_HOST` and `MQTT_PORT`.
 
 ### Terminal 1 — start the backend
 
@@ -112,19 +135,20 @@ The backend also creates `backend/location_history.jsonl`, containing one JSON r
 - Python virtual GPS simulator
 - Simulated route coordinates
 - Periodic location updates
-- HTTP communication from simulator to backend
+- MQTT communication from simulator to backend through Mosquitto
+- Paho MQTT simulator publisher
+- Flask MQTT subscriber
 - Flask endpoint to receive and validate location messages
 - Latest-location and history API endpoints
 - Basic JSONL logging for demonstration
 
 ## What comes next?
 
-1. Replace the initial HTTP device-to-server link with MQTT using Mosquitto and the Eclipse Paho Python client.
-2. Store bus and location history in SQLite.
-3. Add real-time updates from backend to frontend using WebSockets (for example, Flask-SocketIO).
-4. Build a Next.js + TypeScript dashboard.
-5. Display buses and routes on a Leaflet/OpenStreetMap map.
-6. Add multiple virtual buses, offline detection, and route selection.
+1. Store bus and location history in SQLite.
+2. Add real-time updates from backend to frontend using WebSockets (for example, Flask-SocketIO).
+3. Build a Next.js + TypeScript dashboard.
+4. Display buses and routes on a Leaflet/OpenStreetMap map.
+5. Add multiple virtual buses, offline detection, and route selection.
 
 ## Academic honesty / project scope
 

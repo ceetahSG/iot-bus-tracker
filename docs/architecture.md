@@ -5,12 +5,17 @@
 ```text
 ┌─────────────────────────┐
 │ Virtual GPS device      │
-│ Python simulator        │
+│ Python MQTT publisher   │
 │ - bus ID                │
 │ - latitude / longitude │
 │ - speed / heading       │
 └────────────┬────────────┘
-             │ HTTP POST /api/location
+             │ MQTT publish
+             ▼
+┌─────────────────────────┐
+│ Mosquitto MQTT broker   │
+└────────────┬────────────┘
+             │ MQTT subscribe
              ▼
 ┌─────────────────────────┐
 │ Flask backend           │
